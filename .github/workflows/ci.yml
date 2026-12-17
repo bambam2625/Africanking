@@ -52,3 +52,24 @@ jobs:
             psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$f"
           done
           psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/verify_schema.sql
+
+  tests:
+    name: API and web tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies (lockfile-frozen)
+        run: npm ci
+
+      - name: Run API tests
+        run: npm run test --workspace=apps/api
+
+      - name: Run web unit/component tests
+        run: npm run test --workspace=apps/web
